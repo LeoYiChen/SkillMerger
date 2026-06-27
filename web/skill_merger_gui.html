@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Merger - Web GUI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1976D2;
+            --primary-dark: #1565C0;
+            --primary-light: #e3f2fd;
+            --secondary: #7B1FA2;
+            --success: #388E3C;
+            --warning: #F57C00;
+            --danger: #D32F2F;
+            --text-primary: #212121;
+            --text-secondary: #757575;
+            --bg-primary: #fafafa;
+            --bg-secondary: #f5f5f5;
+            --bg-light: #ffffff;
+            --border-color: #e0e0e0;
+            --hover-bg: #f0f0f0;
+            --card-bg: #ffffff;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* Language Switcher */
+        .lang-switcher {
+            position: fixed;
+            top: 20px;
+            right: 30px;
+            z-index: 1000;
+            display: flex;
+            gap: 8px;
+        }
+
+        .lang-btn {
+            padding: 8px 16px;
+            border: 2px solid rgba(255,255,255,0.5);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .lang-btn:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: white;
+        }
+
+        .lang-btn.active {
+            background: white;
+            color: var(--primary);
+            border-color: white;
+        }
+
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            gap: 8px;
+            padding: 12px 20px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            background: var(--hover-bg);
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: calc(100vh - 180px);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Container */
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 80px);
+            padding: 20px;
+        }
+
+        /* Main Grid Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* Panels */
+        .panel {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 16px 20px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        /* Merge Panel */
+        .merge-panel {
+            grid-column: 1 / -1;
+        }
+
+        .merge-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            height: 300px;
+        }
+
+        .skill-list {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .skill-list.drop-zone {
+            border: 2px dashed var(--border-color);
+            transition: all 0.2s;
+        }
+
+        .skill-list.drop-zone.drag-over {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .step-item {
+            background: var(--bg-light);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: grab;
+            transition: all 0.2s;
+        }
+
+        .step-item:hover {
+            box-shadow: var(--shadow);
+            transform: translateY(-2px);
+        }
+
+        .step-item.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .step-item.dragging {
+            opacity: 0.5;
+        }
+
+        .step-id {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 12px;
+        }
+
+        .step-name {
+            font-weight: 500;
+            margin: 4px 0;
+        }
+
+        .step-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .source-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .source-A {
+            background: #e3f2fd;
+            color: #1565C0;
+        }
+
+        .source-B {
+            background: #f3e5f5;
+            color: #7B1FA2;
+        }
+
+        .source-AB {
+            background: #e8f5e9;
+            color: #2E7D32;
+        }
+
+        /* Action Bar */
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #2E7D32;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover:not(:disabled) {
+            background: #E65100;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background: var(--hover-bg);
+        }
+
+        /* Preview Panel */
+        .preview-panel {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .preview-content {
+            flex: 1;
+            background: var(--bg-light);
+            border-radius: 6px;
+            padding: 15px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        /* Conflict Panel */
+        .conflict-panel {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .conflict-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .conflict-item {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--warning);
+        }
+
+        .conflict-type {
+            font-weight: 600;
+            color: var(--warning);
+            margin-bottom: 8px;
+        }
+
+        .conflict-steps {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .conflict-resolution {
+            font-size: 13px;
+            padding: 8px 12px;
+            background: var(--bg-light);
+            border-radius: 4px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            background: var(--bg-light);
+            font-family: inherit;
+        }
+
+        /* Badge */
+        .badge {
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Git Provider Buttons */
+        .git-providers {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .git-provider-btn {
+            padding: 12px 24px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-light);
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .git-provider-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .git-provider-btn.active {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .git-provider-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Repository List */
+        .repo-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        .repo-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .repo-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .repo-item.selected {
+            background: var(--primary-light);
+            border-left: 3px solid var(--primary);
+        }
+
+        .repo-item:last-child {
+            border-bottom: none;
+        }
+
+        /* User Avatars */
+        .user-avatars {
+            display: flex;
+            gap: 8px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 14px;
+        }
+
+        /* Presence Indicator */
+        .presence-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4ade80;
+            display: inline-block;
+        }
+
+        .presence-indicator.offline {
+            background: #9ca3af;
+        }
+
+        /* Prediction Card */
+        .prediction-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .prediction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .prediction-type {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .prediction-confidence {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .confidence-high {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .confidence-medium {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .confidence-low {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .prediction-explanation {
+            color: var(--text-secondary);
+            margin: 12px 0;
+            line-height: 1.6;
+        }
+
+        .recommendations {
+            margin-top: 12px;
+        }
+
+        .recommendation-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .recommendation-item:last-child {
+            border-bottom: none;
+        }
+
+        .recommendation-icon {
+            color: var(--success);
+        }
+
+        /* Training Progress */
+        .training-progress {
+            margin-top: 16px;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* Status Messages */
+        .status-success {
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-error {
+            color: var(--danger);
+        }
+
+        /* Collab Section */
+        .collab-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .collab-status {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+
+        /* Footer Actions */
+        .footer-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Language Switcher -->
+    <div class="lang-switcher">
+        <button class="lang-btn active" onclick="setLanguage('en')">EN</button>
+        <button class="lang-btn" onclick="setLanguage('zh')">中文</button>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <h1 data-i18n="title">Skill Merger - Web GUI</h1>
+        <p data-i18n="subtitle">Drag-and-drop workflow for merging skills with ML-assisted conflict resolution</p>
+    </header>
+
+    <!-- Tab Navigation -->
+    <nav class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('merge')" data-i18n="tab_merge">Merge</button>
+        <button class="tab-btn" onclick="switchTab('collaborate')" data-i18n="tab_collaborate">Collaborate</button>
+        <button class="tab-btn" onclick="switchTab('git')" data-i18n="tab_git">Git Hub/Lab</button>
+        <button class="tab-btn" onclick="switchTab('predict')" data-i18n="tab_predict">AI Predict</button>
+        <button class="tab-btn" onclick="switchTab('training')" data-i18n="tab_training">Train Model</button>
+    </nav>
+
+    <!-- Tab Content: Merge -->
+    <div id="tab-merge" class="tab-content active">
+        <div class="main-grid">
+            <!-- Merge Panel -->
+            <div class="panel merge-panel">
+                <div class="panel-header">
+                    <span data-i18n="merge_panel_title">Merge Panel - Select tree nodes to merge</span>
+                    <span class="badge" id="mergeCount">0 steps merged</span>
+                </div>
+                <div class="panel-body">
+                    <div class="merge-container">
+                        <!-- Skill A -->
+                        <div class="skill-list skill-a" id="skillAList" ondrop="handleDrop(event, 'A')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                            <div class="section-title" style="font-size: 14px; margin-bottom: 10px;" data-i18n="skill_a_title">Skill A Steps</div>
+                            <div class="empty-state" data-i18n="load_skill_hint">Load a skill to see steps</div>
+                        </div>
+
+                        <!-- Skill B -->
+                        <div class="skill-list skill-b" id="skillBList" ondrop="handleDrop(event, 'B')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                            <div class="section-title" style="font-size: 14px; margin-bottom: 10px;" data-i18n="skill_b_title">Skill B Steps</div>
+                            <div class="empty-state" data-i18n="load_skill_hint">Load a skill to see steps</div>
+                        </div>
+
+                        <!-- Merged -->
+                        <div class="skill-list merged drop-zone" id="mergedList" ondrop="handleDrop(event, 'AB')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                            <div class="section-title" style="font-size: 14px; margin-bottom: 10px;" data-i18n="merged_title">Merged Skill (Drop Zone)</div>
+                            <div class="empty-state" data-i18n="drag_hint">Drag steps here</div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-bar">
+                        <button class="btn btn-primary" onclick="addSelectedFromA()" data-i18n="btn_add_a">+ Add from A</button>
+                        <button class="btn btn-primary" onclick="addSelectedFromB()" data-i18n="btn_add_b">+ Add from B</button>
+                        <button class="btn btn-outline" onclick="removeFromMerged()" data-i18n="btn_remove">- Remove</button>
+                        <button class="btn btn-outline" onclick="moveUp()" data-i18n="btn_move_up">^ Move Up</button>
+                        <button class="btn btn-outline" onclick="moveDown()" data-i18n="btn_move_down">v Move Down</button>
+                        <button class="btn btn-warning" onclick="detectConflicts()" data-i18n="btn_detect">Detect Conflicts</button>
+                        <button class="btn btn-success" onclick="generateOutput()" data-i18n="btn_generate">Generate Output</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Panel -->
+            <div class="panel preview-panel">
+                <div class="panel-header">
+                    <span data-i18n="preview_title">Merged Skill Preview</span>
+                    <button class="btn btn-outline" onclick="copyPreview()" style="padding: 4px 12px; font-size: 12px;">Copy</button>
+                </div>
+                <div class="panel-body">
+                    <div class="preview-content" id="previewContent">
+                        <span data-i18n="preview_empty">Preview will appear here after merging steps...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conflict Panel -->
+            <div class="panel conflict-panel">
+                <div class="panel-header">
+                    <span data-i18n="conflict_title">Conflicts</span>
+                    <span class="badge" id="conflictCount">0</span>
+                </div>
+                <div class="panel-body">
+                    <div class="conflict-list" id="conflictList">
+                        <div class="empty-state" data-i18n="conflict_empty">No conflicts detected</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Content: Collaborate -->
+    <div id="tab-collaborate" class="tab-content">
+        <div class="collab-header">
+            <h2 data-i18n="collab_title">Multi-User Collaboration</h2>
+            <div class="collab-status">
+                <div id="collabStatus">
+                    <span style="color: var(--text-secondary);" data-i18n="not_connected">Not connected</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connection Form -->
+        <div class="card">
+            <h3 data-i18n="connect_title">Connect to Collaboration Server</h3>
+            <div class="form-group">
+                <label class="form-label" data-i18n="your_name">Your Name</label>
+                <input type="text" class="form-input" id="collabUserName" placeholder="Enter your name">
+            </div>
+            <button class="btn btn-primary" onclick="connectCollab()" data-i18n="btn_connect">Connect</button>
+        </div>
+
+        <!-- Session Management -->
+        <div class="card">
+            <h3 data-i18n="session_title">Session Management</h3>
+            <div class="form-group">
+                <label class="form-label" data-i18n="session_name">Session Name</label>
+                <input type="text" class="form-input" id="sessionName" placeholder="Skill Merge Session">
+            </div>
+            <div class="footer-actions">
+                <button class="btn btn-primary" id="createSessionBtn" onclick="createCollabSession()" disabled data-i18n="btn_create_session">Create Session</button>
+                <button class="btn btn-outline" id="joinSessionBtn" onclick="joinCollabSession()" disabled data-i18n="btn_join_session">Join Session</button>
+            </div>
+            <div id="sessionIdDisplay" style="font-family: monospace; color: var(--text-secondary); margin-top: 15px;"></div>
+            <button class="btn btn-outline" id="shareSessionBtn" onclick="shareSession()" disabled style="margin-top: 10px;" data-i18n="btn_share">Share Session Link</button>
+        </div>
+
+        <!-- Online Users -->
+        <div class="card">
+            <h3 data-i18n="online_users">Online Users</h3>
+            <div class="user-avatars" id="userAvatars">
+                <p style="color: var(--text-secondary);" data-i18n="no_users">No users connected</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Content: Git -->
+    <div id="tab-git" class="tab-content">
+        <h2 class="section-title" data-i18n="git_title">GitHub / GitLab Integration</h2>
+
+        <!-- Authentication -->
+        <div class="card">
+            <h3 data-i18n="auth_title">Authentication</h3>
+            <div class="form-group">
+                <label class="form-label" data-i18n="access_token">Access Token</label>
+                <input type="password" class="form-input" id="gitToken" placeholder="Enter your access token">
+            </div>
+            <div class="git-providers">
+                <button class="git-provider-btn" onclick="authenticateGit('github')">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                    GitHub
+                </button>
+                <button class="git-provider-btn" onclick="authenticateGit('gitlab')">
+                    <svg viewBox="0 0 24 24" fill="#FC6D26"><path d="M23.955 13.587l-1.342-4.135-2.664-8.189a.455.455 0 00-.867 0L16.418 9.45H7.582L4.918 1.263a.455.455 0 00-.867 0L1.386 9.45.044 13.587a.924.924 0 00.331 1.023L12 23.054l11.625-8.443a.92.92 0 00.33-1.024"/></svg>
+                    GitLab
+                </button>
+            </div>
+            <div id="gitAuthStatus"></div>
+        </div>
+
+        <!-- Repository Selection -->
+        <div class="card">
+            <h3 data-i18n="select_repo">Select Repository</h3>
+            <div class="repo-list" id="gitRepoList">
+                <p style="padding: 20px; color: var(--text-secondary);" data-i18n="auth_to_see_repos">Authenticate to see repositories</p>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="card">
+            <h3 data-i18n="actions">Actions</h3>
+            <div class="footer-actions">
+                <button class="btn btn-primary" id="pushToRepoBtn" onclick="pushToGit()" disabled data-i18n="btn_push">Push Skill to Repo</button>
+                <button class="btn btn-outline" onclick="createPullRequest()" data-i18n="btn_create_pr">Create PR/MR</button>
+                <button class="btn btn-outline" onclick="trackConflictsAsIssues()" data-i18n="btn_track_conflicts">Track Conflicts as Issues</button>
+            </div>
+            <div id="gitStatus" style="margin-top: 15px;"></div>
+        </div>
+    </div>
+
+    <!-- Tab Content: AI Predict -->
+    <div id="tab-predict" class="tab-content">
+        <h2 class="section-title" data-i18n="predict_title">AI Conflict Prediction</h2>
+
+        <!-- Controls -->
+        <div class="card">
+            <h3 data-i18n="run_prediction">Run Prediction</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 15px;" data-i18n="predict_desc">Uses deep learning to predict potential conflicts between merged steps.</p>
+            <button class="btn btn-primary" onclick="runPrediction()" data-i18n="btn_predict">Predict Conflicts</button>
+            <div id="predictionStatus" style="margin-top: 15px;"></div>
+        </div>
+
+        <!-- Results -->
+        <div class="card">
+            <h3 data-i18n="prediction_results">Prediction Results</h3>
+            <div id="predictionResults">
+                <p style="color: var(--text-secondary);" data-i18n="run_to_see_results">Run prediction to see results</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Content: Training -->
+    <div id="tab-training" class="tab-content">
+        <h2 class="section-title" data-i18n="train_title">Train Prediction Model</h2>
+
+        <!-- Training Form -->
+        <div class="card">
+            <h3 data-i18n="training_config">Training Configuration</h3>
+
+            <div class="form-group">
+                <label class="form-label" data-i18n="training_data">Training Data (JSON)</label>
+                <input type="file" class="form-input" id="trainDataFile" accept=".json">
+                <small style="color: var(--text-secondary);" data-i18n="training_data_format">Format: {"examples": [{"features": [...], "label": 0|1, "conflict_type": "..."}]}</small>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" data-i18n="epochs">Epochs</label>
+                <input type="number" class="form-input" id="trainEpochs" value="100" min="10" max="1000">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" data-i18n="learning_rate">Learning Rate</label>
+                <select class="form-select" id="trainLR">
+                    <option value="0.001">0.001 (Default)</option>
+                    <option value="0.0001">0.0001</option>
+                    <option value="0.01">0.01</option>
+                </select>
+            </div>
+
+            <button class="btn btn-primary" onclick="trainModel()" data-i18n="btn_train">Start Training</button>
+
+            <div class="training-progress" id="trainProgress">
+                <p data-i18n="training_in_progress">Training in progress...</p>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+            </div>
+
+            <div id="trainStatus" style="margin-top: 15px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // Internationalization (i18n)
+        // ==========================================
+        const translations = {
+            en: {
+                title: "Skill Merger - Web GUI",
+                subtitle: "Drag-and-drop workflow for merging skills with ML-assisted conflict resolution",
+                tab_merge: "Merge",
+                tab_collaborate: "Collaborate",
+                tab_git: "Git Hub/Lab",
+                tab_predict: "AI Predict",
+                tab_training: "Train Model",
+                merge_panel_title: "Merge Panel - Select tree nodes to merge",
+                skill_a_title: "Skill A Steps",
+                skill_b_title: "Skill B Steps",
+                merged_title: "Merged Skill (Drop Zone)",
+                load_skill_hint: "Load a skill to see steps",
+                drag_hint: "Drag steps here",
+                btn_add_a: "+ Add from A",
+                btn_add_b: "+ Add from B",
+                btn_remove: "- Remove",
+                btn_move_up: "^ Move Up",
+                btn_move_down: "v Move Down",
+                btn_detect: "Detect Conflicts",
+                btn_generate: "Generate Output",
+                preview_title: "Merged Skill Preview",
+                preview_empty: "Preview will appear here after merging steps...",
+                conflict_title: "Conflicts",
+                conflict_empty: "No conflicts detected",
+                collab_title: "Multi-User Collaboration",
+                not_connected: "Not connected",
+                connect_title: "Connect to Collaboration Server",
+                your_name: "Your Name",
+                btn_connect: "Connect",
+                session_title: "Session Management",
+                session_name: "Session Name",
+                btn_create_session: "Create Session",
+                btn_join_session: "Join Session",
+                btn_share: "Share Session Link",
+                online_users: "Online Users",
+                no_users: "No users connected",
+                git_title: "GitHub / GitLab Integration",
+                auth_title: "Authentication",
+                access_token: "Access Token",
+                select_repo: "Select Repository",
+                auth_to_see_repos: "Authenticate to see repositories",
+                actions: "Actions",
+                btn_push: "Push Skill to Repo",
+                btn_create_pr: "Create PR/MR",
+                btn_track_conflicts: "Track Conflicts as Issues",
+                predict_title: "AI Conflict Prediction",
+                run_prediction: "Run Prediction",
+                predict_desc: "Uses deep learning to predict potential conflicts between merged steps.",
+                btn_predict: "Predict Conflicts",
+                prediction_results: "Prediction Results",
+                run_to_see_results: "Run prediction to see results",
+                train_title: "Train Prediction Model",
+                training_config: "Training Configuration",
+                training_data: "Training Data (JSON)",
+                training_data_format: "Format: {\"examples\": [{\"features\": [...], \"label\": 0|1, \"conflict_type\": \"...\"}]}",
+                epochs: "Epochs",
+                learning_rate: "Learning Rate",
+                btn_train: "Start Training",
+                training_in_progress: "Training in progress...",
+                conflict_detected: "conflicts detected",
+                steps_merged: "steps merged",
+                connected_as: "Connected as",
+                session_created: "Session created! Share the Session ID with collaborators.",
+                session_id: "Session ID:",
+                pushing: "Pushing to",
+                push_success: "Successfully pushed to",
+                predicting: "Running AI prediction...",
+                found_conflicts: "found potential conflicts",
+                no_conflicts_predicted: "No conflicts predicted",
+                training_complete: "Model trained successfully!",
+                authenticated_with: "Authenticated with"
+            },
+            zh: {
+                title: "技能合并器 - Web 界面",
+                subtitle: "拖放式工作流，用于合并技能并提供 ML 辅助冲突解决",
+                tab_merge: "合并",
+                tab_collaborate: "协作",
+                tab_git: "Git Hub/Lab",
+                tab_predict: "AI 预测",
+                tab_training: "训练模型",
+                merge_panel_title: "合并面板 - 选择要合并的树节点",
+                skill_a_title: "技能 A 步骤",
+                skill_b_title: "技能 B 步骤",
+                merged_title: "合并技能 (放置区)",
+                load_skill_hint: "加载技能以查看步骤",
+                drag_hint: "将步骤拖到这里",
+                btn_add_a: "+ 从 A 添加",
+                btn_add_b: "+ 从 B 添加",
+                btn_remove: "- 移除",
+                btn_move_up: "^ 上移",
+                btn_move_down: "v 下移",
+                btn_detect: "检测冲突",
+                btn_generate: "生成输出",
+                preview_title: "合并技能预览",
+                preview_empty: "合并步骤后预览将显示在这里...",
+                conflict_title: "冲突",
+                conflict_empty: "未检测到冲突",
+                collab_title: "多用户协作",
+                not_connected: "未连接",
+                connect_title: "连接到协作服务器",
+                your_name: "您的姓名",
+                btn_connect: "连接",
+                session_title: "会话管理",
+                session_name: "会话名称",
+                btn_create_session: "创建会话",
+                btn_join_session: "加入会话",
+                btn_share: "分享会话链接",
+                online_users: "在线用户",
+                no_users: "没有用户连接",
+                git_title: "GitHub / GitLab 集成",
+                auth_title: "认证",
+                access_token: "访问令牌",
+                select_repo: "选择仓库",
+                auth_to_see_repos: "认证后查看仓库",
+                actions: "操作",
+                btn_push: "推送技能到仓库",
+                btn_create_pr: "创建 PR/MR",
+                btn_track_conflicts: "将冲突作为 Issue 跟踪",
+                predict_title: "AI 冲突预测",
+                run_prediction: "运行预测",
+                predict_desc: "使用深度学习预测合并步骤之间的潜在冲突。",
+                btn_predict: "预测冲突",
+                prediction_results: "预测结果",
+                run_to_see_results: "运行预测以查看结果",
+                train_title: "训练预测模型",
+                training_config: "训练配置",
+                training_data: "训练数据 (JSON)",
+                training_data_format: "格式: {\"examples\": [{\"features\": [...], \"label\": 0|1, \"conflict_type\": \"...\"}]}",
+                epochs: "训练轮数",
+                learning_rate: "学习率",
+                btn_train: "开始训练",
+                training_in_progress: "训练进行中...",
+                conflict_detected: "个冲突已检测",
+                steps_merged: "个步骤已合并",
+                connected_as: "已连接为",
+                session_created: "会话已创建！请分享会话 ID 给协作者。",
+                session_id: "会话 ID:",
+                pushing: "正在推送到",
+                push_success: "成功推送到",
+                predicting: "正在运行 AI 预测...",
+                found_conflicts: "个潜在冲突已发现",
+                no_conflicts_predicted: "未预测到冲突",
+                training_complete: "模型训练成功！",
+                authenticated_with: "已认证"
+            }
+        };
+
+        let currentLang = 'en';
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            
+            // Update lang buttons
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.toLowerCase() === lang) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Update all i18n elements
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.textContent = translations[lang][key];
+                }
+            });
+
+            // Update HTML lang attribute
+            document.documentElement.lang = lang;
+        }
+
+        // ==========================================
+        // Tab Switching
+        // ==========================================
+        function switchTab(tabName) {
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.getAttribute('data-i18n') === 'tab_' + tabName ||
+                    (tabName === 'merge' && btn.getAttribute('data-i18n') === 'tab_merge') ||
+                    (tabName === 'collaborate' && btn.getAttribute('data-i18n') === 'tab_collaborate') ||
+                    (tabName === 'git' && btn.getAttribute('data-i18n') === 'tab_git') ||
+                    (tabName === 'predict' && btn.getAttribute('data-i18n') === 'tab_predict') ||
+                    (tabName === 'training' && btn.getAttribute('data-i18n') === 'tab_training')) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            const targetContent = document.getElementById('tab-' + tabName);
+            if (targetContent) {
+                targetContent.classList.add('active');
+            }
+        }
+
+        // ==========================================
+        // State Management
+        // ==========================================
+        let skillASteps = [];
+        let skillBSteps = [];
+        let mergedSteps = [];
+        let selectedSteps = { A: [], B: [], AB: [] };
+        let conflicts = [];
+        let collabState = {
+            connected: false,
+            userName: '',
+            sessionId: '',
+            users: []
+        };
+        let gitState = {
+            provider: 'github',
+            authenticated: false,
+            repos: []
+        };
+        let dlState = {
+            predictions: [],
+            modelLoaded: false
+        };
+
+        // ==========================================
+        // Step Data (Demo)
+        // ==========================================
+        function loadDemoSteps() {
+            skillASteps = [
+                { id: 'F100*A', name: 'Initialize Project', description: 'Set up project structure', f_number: 'F100', source: 'A', tags: ['setup'] },
+                { id: 'F200*A', name: 'Read Input Files', description: 'Load input data', f_number: 'F200', source: 'A', tags: ['io'] },
+                { id: 'F300*A', name: 'Process Data', description: 'Transform input data', f_number: 'F300', source: 'A', tags: ['processing'] },
+                { id: 'F400*A', name: 'Generate Output', description: 'Create output files', f_number: 'F400', source: 'A', tags: ['output'] }
+            ];
+            
+            skillBSteps = [
+                { id: 'F100*B', name: 'Setup Environment', description: 'Configure development environment', f_number: 'F100', source: 'B', tags: ['setup'] },
+                { id: 'F150*B', name: 'Load Configuration', description: 'Read config files', f_number: 'F150', source: 'B', tags: ['config'] },
+                { id: 'F250*B', name: 'Read Data Files', description: 'Load data from disk', f_number: 'F250', source: 'B', tags: ['io'] },
+                { id: 'F350*B', name: 'Transform Data', description: 'Apply transformations', f_number: 'F350', source: 'B', tags: ['processing'] },
+                { id: 'F500*B', name: 'Write Results', description: 'Save processed data', f_number: 'F500', source: 'B', tags: ['output'] }
+            ];
+
+            renderSteps('A');
+            renderSteps('B');
+        }
+
+        function renderSteps(source) {
+            const listId = source === 'A' ? 'skillAList' : source === 'B' ? 'skillBList' : 'mergedList';
+            const list = document.getElementById(listId);
+            const steps = source === 'A' ? skillASteps : source === 'B' ? skillBSteps : mergedSteps;
+
+            // Keep header
+            const header = list.querySelector('.section-title');
+            list.innerHTML = '';
+            if (header) {
+                list.appendChild(header);
+            }
+
+            if (steps.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-state';
+                empty.setAttribute('data-i18n', source === 'AB' ? 'drag_hint' : 'load_skill_hint');
+                empty.textContent = source === 'AB' ? 
+                    (currentLang === 'zh' ? '将步骤拖到这里' : 'Drag steps here') : 
+                    (currentLang === 'zh' ? '加载技能以查看步骤' : 'Load a skill to see steps');
+                list.appendChild(empty);
+                return;
+            }
+
+            steps.forEach(step => {
+                const item = createStepElement(step);
+                list.appendChild(item);
+            });
+        }
+
+        function createStepElement(step) {
+            const item = document.createElement('div');
+            item.className = 'step-item';
+            item.draggable = true;
+            item.dataset.id = step.id;
+            item.dataset.source = step.source;
+
+            const badgeClass = step.source === 'A' ? 'source-A' : step.source === 'B' ? 'source-B' : 'source-AB';
+
+            item.innerHTML = `
+                <div class="step-id">${step.f_number}</div>
+                <div class="step-name">${step.name}</div>
+                <div class="step-desc">${step.description}</div>
+                <span class="source-badge ${badgeClass}">${step.source}</span>
+            `;
+
+            // Drag events
+            item.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', JSON.stringify(step));
+                item.classList.add('dragging');
+            });
+
+            item.addEventListener('dragend', () => {
+                item.classList.remove('dragging');
+            });
+
+            // Click to select
+            item.addEventListener('click', () => {
+                toggleStepSelection(step, item);
+            });
+
+            return item;
+        }
+
+        function toggleStepSelection(step, element) {
+            const source = step.source;
+            const idx = selectedSteps[source].indexOf(step.id);
+            
+            if (idx >= 0) {
+                selectedSteps[source].splice(idx, 1);
+                element.classList.remove('selected');
+            } else {
+                selectedSteps[source].push(step.id);
+                element.classList.add('selected');
+            }
+        }
+
+        // ==========================================
+        // Drag and Drop
+        // ==========================================
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+        function handleDrop(e, target) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+
+            try {
+                const step = JSON.parse(e.dataTransfer.getData('text/plain'));
+                
+                // Create new step with AB source
+                const newStep = { ...step, source: 'AB', id: step.id + '*AB' };
+                
+                // Add to merged if not already there
+                if (!mergedSteps.find(s => s.id === newStep.id)) {
+                    mergedSteps.push(newStep);
+                    renderSteps('AB');
+                    updateMergeCount();
+                    updatePreview();
+                }
+            } catch (err) {
+                console.error('Drop error:', err);
+            }
+        }
+
+        function addSelectedFromA() {
+            selectedSteps.A.forEach(id => {
+                const step = skillASteps.find(s => s.id === id);
+                if (step && !mergedSteps.find(s => s.id === step.id + '*AB')) {
+                    mergedSteps.push({ ...step, source: 'AB', id: step.id + '*AB' });
+                }
+            });
+            selectedSteps.A = [];
+            renderSteps('A');
+            renderSteps('AB');
+            updateMergeCount();
+            updatePreview();
+        }
+
+        function addSelectedFromB() {
+            selectedSteps.B.forEach(id => {
+                const step = skillBSteps.find(s => s.id === id);
+                if (step && !mergedSteps.find(s => s.id === step.id + '*AB')) {
+                    mergedSteps.push({ ...step, source: 'AB', id: step.id + '*AB' });
+                }
+            });
+            selectedSteps.B = [];
+            renderSteps('B');
+            renderSteps('AB');
+            updateMergeCount();
+            updatePreview();
+        }
+
+        function removeFromMerged() {
+            const toRemove = selectedSteps.AB;
+            mergedSteps = mergedSteps.filter(s => !toRemove.includes(s.id));
+            selectedSteps.AB = [];
+            renderSteps('AB');
+            updateMergeCount();
+            updatePreview();
+        }
+
+        function moveUp() {
+            const indices = selectedSteps.AB.map(id => mergedSteps.findIndex(s => s.id === id)).filter(i => i > 0);
+            indices.reverse().forEach(idx => {
+                [mergedSteps[idx], mergedSteps[idx - 1]] = [mergedSteps[idx - 1], mergedSteps[idx]];
+            });
+            renderSteps('AB');
+            updatePreview();
+        }
+
+        function moveDown() {
+            const indices = selectedSteps.AB.map(id => mergedSteps.findIndex(s => s.id === id)).filter(i => i < mergedSteps.length - 1);
+            indices.forEach(idx => {
+                [mergedSteps[idx], mergedSteps[idx + 1]] = [mergedSteps[idx + 1], mergedSteps[idx]];
+            });
+            renderSteps('AB');
+            updatePreview();
+        }
+
+        function updateMergeCount() {
+            const count = mergedSteps.length;
+            document.getElementById('mergeCount').textContent = count + ' ' + 
+                (currentLang === 'zh' ? 'steps merged' : 'steps merged');
+        }
+
+        // ==========================================
+        // Preview
+        // ==========================================
+        function updatePreview() {
+            const preview = document.getElementById('previewContent');
+            
+            if (mergedSteps.length === 0) {
+                preview.innerHTML = currentLang === 'zh' ? 
+                    'Preview will appear here after merging steps...' : 
+                    'Preview will appear here after merging steps...';
+                return;
+            }
+
+            let content = '# Merged Skill\n\n';
+            mergedSteps.forEach((step, idx) => {
+                content += `## ${idx + 1}. ${step.name} [${step.f_number}]\n`;
+                content += `**Source:** ${step.source}\n\n`;
+                content += `${step.description}\n\n`;
+                content += `**Tags:** ${step.tags.join(', ')}\n\n`;
+                content += '---\n\n';
+            });
+
+            preview.textContent = content;
+        }
+
+        function copyPreview() {
+            const preview = document.getElementById('previewContent');
+            navigator.clipboard.writeText(preview.textContent).then(() => {
+                alert(currentLang === 'zh' ? '已复制到剪贴板！' : 'Copied to clipboard!');
+            });
+        }
+
+        // ==========================================
+        // Conflict Detection
+        // ==========================================
+        function detectConflicts() {
+            conflicts = [];
+
+            // Check for F-Number conflicts
+            const fnumbers = {};
+            mergedSteps.forEach(step => {
+                if (!fnumbers[step.f_number]) {
+                    fnumbers[step.f_number] = [];
+                }
+                fnumbers[step.f_number].push(step);
+            });
+
+            Object.entries(fnumbers).forEach(([fn, steps]) => {
+                if (steps.length > 1) {
+                    conflicts.push({
+                        type: 'DuplicateFNumber',
+                        steps: steps.map(s => s.id),
+                        resolution: currentLang === 'zh' ? 
+                            '考虑重新编号以避免冲突' : 
+                            'Consider renumbering to avoid conflicts'
+                    });
+                }
+            });
+
+            // Check for similar names
+            for (let i = 0; i < mergedSteps.length; i++) {
+                for (let j = i + 1; j < mergedSteps.length; j++) {
+                    const s1 = mergedSteps[i];
+                    const s2 = mergedSteps[j];
+                    const similarity = calculateSimilarity(s1.name, s2.name);
+                    
+                    if (similarity > 0.7 && s1.f_number !== s2.f_number) {
+                        conflicts.push({
+                            type: 'SimilarNames',
+                            steps: [s1.id, s2.id],
+                            resolution: currentLang === 'zh' ?
+                                '检查是否应合并相似步骤' :
+                                'Check if similar steps should be merged'
+                        });
+                    }
+                }
+            }
+
+            renderConflicts();
+        }
+
+        function calculateSimilarity(str1, str2) {
+            const words1 = new Set(str1.toLowerCase().split(/\s+/));
+            const words2 = new Set(str2.toLowerCase().split(/\s+/));
+            const intersection = new Set([...words1].filter(x => words2.has(x)));
+            const union = new Set([...words1, ...words2]);
+            return intersection.size / union.size;
+        }
+
+        function renderConflicts() {
+            const list = document.getElementById('conflictList');
+            const count = document.getElementById('conflictCount');
+            
+            count.textContent = conflicts.length;
+            count.style.background = conflicts.length > 0 ? 'var(--warning)' : 'var(--primary)';
+
+            if (conflicts.length === 0) {
+                list.innerHTML = `<div class="empty-state" data-i18n="conflict_empty">${currentLang === 'zh' ? '未检测到冲突' : 'No conflicts detected'}</div>`;
+                return;
+            }
+
+            list.innerHTML = conflicts.map(conflict => `
+                <div class="conflict-item">
+                    <div class="conflict-type">${conflict.type}</div>
+                    <div class="conflict-steps">${conflict.steps.join(' vs ')}</div>
+                    <div class="conflict-resolution">${conflict.resolution}</div>
+                </div>
+            `).join('');
+        }
+
+        // ==========================================
+        // Output Generation
+        // ==========================================
+        function generateOutput() {
+            const output = {
+                version: '2.8.0',
+                generated: new Date().toISOString(),
+                steps: mergedSteps,
+                conflicts: conflicts,
+                statistics: {
+                    totalSteps: mergedSteps.length,
+                    fromA: mergedSteps.filter(s => s.id.includes('*A')).length,
+                    fromB: mergedSteps.filter(s => s.id.includes('*B')).length,
+                    conflictCount: conflicts.length
+                }
+            };
+
+            console.log('Generated output:', output);
+            alert(currentLang === 'zh' ? '输出已生成！查看控制台。' : 'Output generated! Check console.');
+        }
+
+        // ==========================================
+        // Collaboration Functions
+        // ==========================================
+        function connectCollab() {
+            const userName = document.getElementById('collabUserName').value;
+            if (!userName) {
+                alert(currentLang === 'zh' ? '请输入您的姓名' : 'Please enter your name');
+                return;
+            }
+
+            collabState.connected = true;
+            collabState.userName = userName;
+            collabState.sessionId = 'session-' + Math.random().toString(36).substr(2, 9);
+
+            document.getElementById('collabStatus').innerHTML = `
+                <span class="presence-indicator"></span>
+                <span>${currentLang === 'zh' ? '已连接为' : 'Connected as'} ${userName}</span>
+            `;
+
+            document.getElementById('createSessionBtn').disabled = false;
+            document.getElementById('joinSessionBtn').disabled = false;
+        }
+
+        function createCollabSession() {
+            const sessionName = document.getElementById('sessionName').value || 'Skill Merge Session';
+            collabState.sessionId = 'session-' + Math.random().toString(36).substr(2, 9);
+
+            document.getElementById('sessionIdDisplay').textContent = 
+                (currentLang === 'zh' ? '会话 ID:' : 'Session ID:') + ' ' + collabState.sessionId;
+            document.getElementById('shareSessionBtn').disabled = false;
+
+            alert(currentLang === 'zh' ? '会话已创建！请分享会话 ID 给协作者。' : 'Session created! Share the Session ID with collaborators.');
+        }
+
+        function joinCollabSession() {
+            const sessionId = prompt(currentLang === 'zh' ? '输入会话 ID:' : 'Enter Session ID:');
+            if (sessionId) {
+                collabState.sessionId = sessionId;
+                document.getElementById('sessionIdDisplay').textContent = 
+                    (currentLang === 'zh' ? '会话 ID:' : 'Session ID:') + ' ' + sessionId;
+            }
+        }
+
+        function shareSession() {
+            const text = currentLang === 'zh' ? 
+                '加入我的技能合并会话：' : 
+                'Join my Skill Merger session:';
+            navigator.clipboard.writeText(`${text} ${collabState.sessionId}`);
+            alert(currentLang === 'zh' ? '已复制到剪贴板！' : 'Copied to clipboard!');
+        }
+
+        // ==========================================
+        // Git Provider Functions
+        // ==========================================
+        function authenticateGit(provider) {
+            const token = document.getElementById('gitToken').value;
+            if (!token) {
+                alert(currentLang === 'zh' ? '请输入您的访问令牌' : 'Please enter your access token');
+                return;
+            }
+
+            gitState.provider = provider;
+            gitState.authenticated = true;
+
+            document.getElementById('gitAuthStatus').innerHTML = `
+                <div class="status-success">
+                    ${currentLang === 'zh' ? '已认证' : 'Authenticated'} ${provider === 'github' ? 'GitHub' : 'GitLab'}
+                </div>
+            `;
+
+            loadGitRepos();
+        }
+
+        function loadGitRepos() {
+            // Simulated repo list
+            gitState.repos = [
+                { name: 'skill-workflow-a', full_name: 'user/skill-workflow-a', private: true },
+                { name: 'skill-workflow-b', full_name: 'user/skill-workflow-b', private: false },
+                { name: 'latex-figures', full_name: 'user/latex-figures', private: false }
+            ];
+
+            const repoList = document.getElementById('gitRepoList');
+            repoList.innerHTML = gitState.repos.map(repo => `
+                <div class="repo-item" onclick="selectRepo('${repo.full_name}')">
+                    <strong>${repo.name}</strong>
+                    <span style="color: var(--text-secondary); font-size: 12px;">
+                        ${repo.private ? (currentLang === 'zh' ? '私有' : 'Private') : (currentLang === 'zh' ? '公开' : 'Public')}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function selectRepo(fullName) {
+            document.querySelectorAll('.repo-item').forEach(item => {
+                item.classList.remove('selected');
+                if (item.textContent.includes(fullName.split('/')[1])) {
+                    item.classList.add('selected');
+                }
+            });
+
+            document.getElementById('pushToRepoBtn').disabled = false;
+            gitState.selectedRepo = fullName;
+        }
+
+        function pushToGit() {
+            if (!gitState.selectedRepo) {
+                alert(currentLang === 'zh' ? '请选择一个仓库' : 'Please select a repository');
+                return;
+            }
+
+            const output = generateSkillJSON();
+            document.getElementById('gitStatus').innerHTML = 
+                (currentLang === 'zh' ? '正在推送到' : 'Pushing to') + ' ' + gitState.selectedRepo + '...';
+
+            // Simulated push
+            setTimeout(() => {
+                document.getElementById('gitStatus').innerHTML = `
+                    <div class="status-success">
+                        ${currentLang === 'zh' ? '成功推送到' : 'Successfully pushed to'} ${gitState.selectedRepo}
+                    </div>
+                `;
+            }, 2000);
+        }
+
+        function createPullRequest() {
+            alert(currentLang === 'zh' ? 'PR/MR 创建功能' : 'PR/MR creation - coming soon');
+        }
+
+        function trackConflictsAsIssues() {
+            alert(currentLang === 'zh' ? '冲突跟踪功能' : 'Conflict tracking - coming soon');
+        }
+
+        // ==========================================
+        // DL Prediction Functions
+        // ==========================================
+        async function runPrediction() {
+            if (mergedSteps.length === 0) {
+                alert(currentLang === 'zh' ? '请先合并一些步骤' : 'Please merge some steps first');
+                return;
+            }
+
+            document.getElementById('predictionStatus').innerHTML = 
+                currentLang === 'zh' ? '正在运行 AI 预测...' : 'Running AI prediction...';
+
+            // Simulate prediction
+            const predictions = [];
+
+            for (let i = 0; i < mergedSteps.length; i++) {
+                for (let j = i + 1; j < mergedSteps.length; j++) {
+                    if (mergedSteps[i].source !== mergedSteps[j].source) {
+                        const confidence = Math.random();
+                        const types = ['DuplicateSource', 'SimilarFNumber', 'FunctionOverlap', 'NamingConflict'];
+
+                        predictions.push({
+                            step_a: mergedSteps[i].id,
+                            step_b: mergedSteps[j].id,
+                            conflict_type: types[Math.floor(Math.random() * types.length)],
+                            confidence: confidence,
+                            risk_level: confidence >= 0.7 ? 'high' : confidence >= 0.4 ? 'medium' : 'low',
+                            explanation: currentLang === 'zh' ?
+                                '检测到这些步骤之间存在潜在冲突。' :
+                                'Potential conflict detected between these steps.',
+                            recommendations: [
+                                currentLang === 'zh' ? '检查步骤描述是否有重叠' : 'Review step descriptions for overlap',
+                                currentLang === 'zh' ? '考虑合并相似功能' : 'Consider combining similar functionality',
+                                currentLang === 'zh' ? '如需要请更新步骤名称' : 'Update step names if necessary'
+                            ]
+                        });
+                    }
+                }
+            }
+
+            // Sort by confidence
+            predictions.sort((a, b) => b.confidence - a.confidence);
+            dlState.predictions = predictions;
+
+            displayPredictions();
+        }
+
+        function displayPredictions() {
+            const container = document.getElementById('predictionResults');
+
+            if (dlState.predictions.length === 0) {
+                container.innerHTML = `<p style="color: var(--text-secondary);">${currentLang === 'zh' ? '未预测到冲突' : 'No conflicts predicted'}</p>`;
+                document.getElementById('predictionStatus').textContent = '';
+                return;
+            }
+
+            container.innerHTML = dlState.predictions.map(pred => `
+                <div class="prediction-card">
+                    <div class="prediction-header">
+                        <span class="prediction-type">${pred.conflict_type}</span>
+                        <span class="prediction-confidence confidence-${pred.risk_level}">
+                            ${(pred.confidence * 100).toFixed(0)}%
+                        </span>
+                    </div>
+                    <p style="color: var(--text-secondary); font-size: 13px;">${pred.step_a} vs ${pred.step_b}</p>
+                    <p class="prediction-explanation">${pred.explanation}</p>
+                    <div class="recommendations">
+                        <strong>${currentLang === 'zh' ? '建议:' : 'Recommendations:'}</strong>
+                        ${pred.recommendations.map(rec => `
+                            <div class="recommendation-item">
+                                <span class="recommendation-icon">&#10003;</span>
+                                <span>${rec}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('predictionStatus').innerHTML = 
+                dlState.predictions.length + ' ' + 
+                (currentLang === 'zh' ? '个潜在冲突已发现' : 'found potential conflicts');
+        }
+
+        // ==========================================
+        // Training Functions
+        // ==========================================
+        async function trainModel() {
+            const epochs = parseInt(document.getElementById('trainEpochs').value) || 100;
+            const fileInput = document.getElementById('trainDataFile');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                alert(currentLang === 'zh' ? '请选择训练数据文件' : 'Please select training data file');
+                return;
+            }
+
+            const progress = document.getElementById('trainProgress');
+            progress.style.display = 'block';
+
+            // Simulate training
+            for (let i = 0; i <= epochs; i += 10) {
+                await new Promise(resolve => setTimeout(resolve, 100));
+                const percent = (i / epochs * 100).toFixed(0);
+                progress.querySelector('.progress-fill').style.width = percent + '%';
+            }
+
+            progress.querySelector('.progress-fill').style.width = '100%';
+            document.getElementById('trainStatus').innerHTML = `
+                <div class="status-success">
+                    ${currentLang === 'zh' ? '模型训练成功！' : 'Model trained successfully!'} (${epochs} ${currentLang === 'zh' ? '轮' : 'epochs'})
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // Utility Functions
+        // ==========================================
+        function generateSkillJSON() {
+            return JSON.stringify({
+                version: '2.8.0',
+                steps: mergedSteps,
+                conflicts: conflicts
+            }, null, 2);
+        }
+
+        // ==========================================
+        // Initialize
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load demo steps
+            loadDemoSteps();
+            
+            // Set default language
+            setLanguage('en');
+        });
+    </script>
+</body>
+</html>

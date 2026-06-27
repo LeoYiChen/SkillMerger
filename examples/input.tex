@@ -1,0 +1,73 @@
+\documentclass{book}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+\title{Example Chapter with MATLAB Code}
+\author{Author}
+
+\begin{document}
+
+\chapter{Data Analysis with MATLAB}
+
+\section{Introduction}
+
+This chapter demonstrates MATLAB code integration in LaTeX.
+
+\section{MATLAB Examples}
+
+Here is a simple MATLAB example:
+
+\begin{lstlisting}[language=MATLAB, caption=Simple Plot]
+% Simple plot example
+x = linspace(0, 2*pi, 100);
+y = sin(x);
+figure;
+plot(x, y, 'b-', 'LineWidth', 2);
+xlabel('x');
+ylabel('sin(x)');
+title('Simple Sine Wave');
+grid on;
+\end{lstlisting}
+
+Here is another example with data loading (will trigger Category 1 error fix):
+
+\begin{lstlisting}[language=MATLAB, caption=Load and Plot Data]
+% Load data from file (file may not exist)
+load('data.mat');
+
+% Plot the data
+figure;
+plot(X, y, 'r--', 'LineWidth', 1.5);
+xlabel('Feature 1');
+ylabel('Target');
+title('Data Visualization');
+legend('Training data');
+grid on;
+\end{lstlisting}
+
+Here is an example with undefined variable (will trigger Category 2 error fix):
+
+\begin{lstlisting}[language=MATLAB, caption=Use Undefined Variable]
+% This code uses an undefined variable
+result = undefined_variable * 2;
+
+% Plot result
+figure;
+plot(result);
+title('Result Plot');
+\end{lstlisting}
+% Figure generation failed for listing 1
+% Error: Skipped
+% TODO: Fix MATLAB code manually
+
+% Figure generation failed for listing 1
+% Error: Skipped
+% TODO: Fix MATLAB code manually
+
+
+\section{Conclusion}
+
+This chapter showed how to integrate MATLAB code in LaTeX.
+
+\end{document}

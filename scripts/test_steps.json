@@ -1,0 +1,40 @@
+{
+    "steps": [
+        {
+            "id": "F100*A",
+            "name": "Read file",
+            "description": "Read input file",
+            "f_number": "F100",
+            "source": "A",
+            "tags": ["io"],
+            "dependencies": []
+        },
+        {
+            "id": "F100*B",
+            "name": "Read data",
+            "description": "Read data file",
+            "f_number": "F100",
+            "source": "B",
+            "tags": ["io"],
+            "dependencies": []
+        },
+        {
+            "id": "F200*A",
+            "name": "Process data",
+            "description": "Process input data",
+            "f_number": "F200",
+            "source": "A",
+            "tags": ["processing"],
+            "dependencies": ["F100*A"]
+        },
+        {
+            "id": "F300*B",
+            "name": "Generate output",
+            "description": "Generate final output",
+            "f_number": "F300",
+            "source": "B",
+            "tags": ["output"],
+            "dependencies": ["F200*B"]
+        }
+    ]
+}

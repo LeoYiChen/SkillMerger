@@ -1,0 +1,14 @@
+# Python dependencies for LaTeX MATLAB Figure Placeholder Skill
+
+# No external dependencies required
+# Standard library modules used: re, os, sys, subprocess, argparse, shutil, pathlib, typing
+
+# Optional: For better MATLAB integration
+# matlabengine>=9.14.0  # MATLAB Engine API for Python (requires MATLAB installation)
+
+# Optional: For advanced LaTeX parsing
+# pylatex>=1.4.1
+
+# Optional: For testing
+# pytest>=7.0.0
+# pytest-cov>=4.0.0
