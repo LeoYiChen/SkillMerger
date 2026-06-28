@@ -1,0 +1,39 @@
+{
+  "name": "@LeoYiChen/merge-skill",
+  "version": "2.8.0",
+  "description": "Skill Merger with bilingual Web GUI, collaboration, GitHub/GitLab integration, and deep learning conflict prediction",
+  "main": "web/skill_merger_gui.html",
+  "files": [
+    "web/",
+    "scripts/",
+    "SKILL.md",
+    "README.md",
+    "LICENSE",
+    "VERSION.txt"
+  ],
+  "keywords": [
+    "skill-merger",
+    "conflict-resolution",
+    "collaboration",
+    "web-gui",
+    "deep-learning",
+    "bilingual"
+  ],
+  "author": "LeoYiChen",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LeoYiChen/MergeSkill.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LeoYiChen/MergeSkill/issues"
+  },
+  "homepage": "https://github.com/LeoYiChen/MergeSkill#readme",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com/"
+  },
+  "scripts": {
+    "start": "npx serve web/",
+    "preview": "node -e \"console.log('Open web/skill_merger_gui.html in your browser')\""
+  }
+}
